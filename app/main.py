@@ -24,3 +24,4 @@ def health():
         return {"app": "running", "database": "connected"}
     except SQLAlchemyError as exc:
         raise HTTPException(status_code=503, detail="Database unavailable") from exc
+from app.calculations import router as calculations_router
