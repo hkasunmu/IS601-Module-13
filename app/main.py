@@ -9,7 +9,7 @@ from app.users import router as users_router, get_engine
 app = FastAPI(title="IS601 Module 12: User and Calculation API", version="1.0.0")
 app.include_router(users_router)
 app.include_router(calculations_router)
-
+app.include_router(jwt_router)
 
 @app.get("/")
 def home():
@@ -25,3 +25,4 @@ def health():
     except SQLAlchemyError as exc:
         raise HTTPException(status_code=503, detail="Database unavailable") from exc
 from app.calculations import router as calculations_router
+from app.jwt_routes import router as jwt_router
