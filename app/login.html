@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Module 13 - Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 340px;
+            box-shadow: 0 4px 15px #0002;
+        }
+        h2 { text-align: center; }
+        label { display: block; margin-top: 15px; }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        #message { margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Login</h2>
+
+        <form id="loginForm">
+            <label for="email">Email</label>
+            <input id="email" type="email" required>
+
+            <label for="password">Password</label>
+            <input id="password" type="password" required>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <p>Don't have an account?
+            <a href="/register.html">Register here</a>
+        </p>
+    </div>
+
+    <script>
+        document.getElementById("loginForm")
+          .addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const message = document.getElementById("message");
+
+            localStorage.removeItem("access_token");
+
+            try {
+                const response = await fetch("/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.access_token) {
+                    localStorage.setItem(
+                        "access_token", data.access_token
+                    );
+                    message.textContent = "Login successful!";
+                } else {
+                    message.textContent =
+                        "Invalid email or password.";
+                }
+            } catch (error) {
+                message.textContent = "Unable to connect to server.";
+            }
+        });
+    </script>
+</body>
+</html>
