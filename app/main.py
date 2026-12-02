@@ -26,3 +26,19 @@ def health():
         raise HTTPException(status_code=503, detail="Database unavailable") from exc
 from app.calculations import router as calculations_router
 from app.jwt_routes import router as jwt_router
+
+from pathlib import Path
+from fastapi.responses import FileResponse
+
+BASE_DIR = Path(__file__).resolve().parent
+
+
+@app.get("/register.html")
+def register_page():
+    return FileResponse(BASE_DIR / "register.html")
+
+
+@app.get("/login.html")
+def login_page():
+    return FileResponse(BASE_DIR / "login.html")
+
