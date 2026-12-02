@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Module 13 - Login</title>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -15,6 +16,7 @@
             min-height: 100vh;
             margin: 0;
         }
+
         .container {
             background: white;
             padding: 30px;
@@ -22,14 +24,23 @@
             width: 340px;
             box-shadow: 0 4px 15px #0002;
         }
-        h2 { text-align: center; }
-        label { display: block; margin-top: 15px; }
+
+        h2 {
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
         input {
             width: 100%;
             padding: 10px;
             margin-top: 5px;
             box-sizing: border-box;
         }
+
         button {
             background: #2563eb;
             color: white;
@@ -39,38 +50,69 @@
             margin-top: 20px;
             cursor: pointer;
         }
-        #message { margin-top: 15px; }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #message {
+            margin-top: 15px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
     </style>
 </head>
+
 <body>
     <div class="container">
         <h2>Login</h2>
 
         <form id="loginForm">
             <label for="email">Email</label>
-            <input id="email" type="email" required>
+            <input
+                id="email"
+                type="email"
+                autocomplete="email"
+                required
+            >
 
             <label for="password">Password</label>
-            <input id="password" type="password" required>
+            <input
+                id="password"
+                type="password"
+                autocomplete="current-password"
+                required
+            >
 
             <button type="submit">Login</button>
         </form>
 
         <p id="message" role="status"></p>
 
-        <p>Don't have an account?
+        <p>
+            Don't have an account?
             <a href="/register.html">Register here</a>
         </p>
     </div>
 
     <script>
         document.getElementById("loginForm")
-          .addEventListener("submit", async function(event) {
+            .addEventListener("submit", async function(event) {
+
             event.preventDefault();
 
             const email = document.getElementById("email").value;
             const password = document.getElementById("password").value;
             const message = document.getElementById("message");
+
+            message.textContent = "";
+            message.className = "";
 
             localStorage.removeItem("access_token");
 
@@ -80,24 +122,63 @@
                     headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify({
+                        email,
+                        password
+                    })
                 });
 
                 const data = await response.json();
 
                 if (response.ok && data.access_token) {
+
                     localStorage.setItem(
-                        "access_token", data.access_token
+                        "access_token",
+                        data.access_token
                     );
-                    message.textContent = "Login successful!";
+
+                    const profileResponse = await fetch("/me", {
+                        headers: {
+                            "Authorization":
+                                "Bearer " + data.access_token
+                        }
+                    });
+
+                    if (profileResponse.ok) {
+                        const profile = await profileResponse.json();
+
+                        message.className = "success";
+
+                        message.textContent =
+                            "Login successful! Welcome, " +
+                            profile.username;
+
+                    } else {
+
+                        localStorage.removeItem("access_token");
+
+                        message.className = "error";
+                        message.textContent =
+                            "Authentication failed.";
+                    }
+
                 } else {
+
+                    message.className = "error";
                     message.textContent =
                         "Invalid email or password.";
                 }
+
             } catch (error) {
-                message.textContent = "Unable to connect to server.";
+
+                localStorage.removeItem("access_token");
+
+                message.className = "error";
+                message.textContent =
+                    "Unable to connect to server.";
             }
         });
     </script>
 </body>
 </html>
+
